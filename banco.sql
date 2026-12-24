@@ -199,11 +199,14 @@ grant execute on function public.create_wedding(text, jsonb), public.my_weddings
   public.list_members(uuid), public.remove_member(uuid, uuid) to authenticated;
 
 -- Lista de presentes: só quem é do casal lê e altera. Nem a cerimonialista tem acesso,
--- porque a lista guarda o endereço de entrega.
+-- porque a lista guarda o endereço de entrega. Os convidados usam as três últimas funções,
+-- com o código secreto do link que o casal cria.
 create table public.gifts (
   wedding_id uuid primary key references public.weddings(id) on delete cascade,
   data jsonb not null,
   version integer not null default 1,
+  token text unique,
+  claims jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
 );
 alter table public.gifts enable row level security;
@@ -215,7 +218,7 @@ declare g public.gifts;
 begin
   if private.role_of(p_id) <> 'casal' then raise exception 'sem_acesso'; end if;
   select * into g from public.gifts x where x.wedding_id = p_id;
-  return jsonb_build_object('version', coalesce(g.version, 0), 'data', g.data);
+  return jsonb_build_object('version', coalesce(g.version, 0), 'data', g.data, 'token', g.token);
 end $$;
 
 create function public.save_gifts(p_id uuid, p_version integer, p_data jsonb) returns jsonb
@@ -233,12 +236,90 @@ begin
   if p_version = 0 then
     insert into public.gifts (wedding_id, data) values (p_id, p_data) on conflict do nothing;
   else
-    update public.gifts x set data = p_data, version = x.version + 1, updated_at = now()
+    update public.gifts x set data = p_data, version = x.version + 1, updated_at = now(),
+      -- Quem escolheu só pode desistir enquanto o casal não mudar a reserva.
+      claims = (select coalesce(jsonb_object_agg(c.key, c.value), '{}'::jsonb) from jsonb_each(x.claims) c
+        where exists (select 1 from jsonb_array_elements(p_data->'items') n(v), jsonb_array_elements(x.data->'items') o(v)
+          where n.v->>'id' = c.key and o.v->>'id' = c.key and n.v->>'s' = 'reservado'
+            and n.v->>'by' is not distinct from o.v->>'by'))
      where x.wedding_id = p_id and x.version = p_version;
   end if;
   get diagnostics n = row_count;
   return jsonb_build_object('ok', n = 1, 'version', p_version + 1);
 end $$;
 
-revoke execute on function public.get_gifts(uuid), public.save_gifts(uuid, integer, jsonb) from public, anon;
-grant execute on function public.get_gifts(uuid), public.save_gifts(uuid, integer, jsonb) to authenticated;
+create function public.share_gifts(p_id uuid, p_on boolean) returns text
+language plpgsql security definer set search_path = '' as $$
+declare t text;
+begin
+  if private.role_of(p_id) <> 'casal' then raise exception 'sem_acesso'; end if;
+  update public.gifts x set token = case when p_on
+      then coalesce(x.token, replace(gen_random_uuid()::text, '-', '')) end
+   where x.wedding_id = p_id returning x.token into t;
+  if not found then raise exception 'dados_invalidos'; end if;
+  return t;
+end $$;
+
+-- Convidado: vê os presentes e se já foram escolhidos, nunca por quem. O endereço só vai para
+-- quem escolheu um presente, e só se o casal permitir.
+create function public.open_gift_list(p_token text, p_keys jsonb default '{}') returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare g public.gifts; k jsonb := '{}'; r jsonb; w jsonb; m boolean;
+begin
+  select * into g from public.gifts x where x.token = p_token;
+  if g.wedding_id is null then raise exception 'lista_invalida'; end if;
+  if jsonb_typeof(p_keys) = 'object' and octet_length(p_keys::text) < 50000 then k := p_keys; end if;
+  select x.data into w from public.weddings x where x.id = g.wedding_id;
+  select coalesce(jsonb_agg(jsonb_build_object('id', t.v->'id', 'n', t.v->'n', 'u', t.v->'u', 'v', t.v->'v',
+      'taken', coalesce(t.v->>'s', 'livre') <> 'livre', 'mine', t.mine) order by t.n), '[]'::jsonb),
+      coalesce(bool_or(t.mine), false) into r, m
+    from (select i.v, i.n, coalesce(g.claims->>(i.v->>'id') =
+        encode(sha256(convert_to(k->>(i.v->>'id'), 'UTF8')), 'hex'), false) as mine
+      from jsonb_array_elements(g.data->'items') with ordinality i(v, n)) t;
+  return jsonb_build_object('couple', w->'couple', 'date', w->'date', 'items', r, 'pix', g.data->'pix',
+    'addr', case when m and g.data->'show' = 'true'::jsonb then g.data->'addr' end);
+end $$;
+
+create function public.pick_gift(p_token text, p_item text, p_name text) returns text
+language plpgsql security definer set search_path = '' as $$
+declare g public.gifts; i integer; it jsonb; nm text := left(trim(p_name), 80);
+  k text := replace(gen_random_uuid()::text, '-', '');
+begin
+  if coalesce(nm, '') = '' then raise exception 'dados_invalidos'; end if;
+  select * into g from public.gifts x where x.token = p_token for update;
+  if g.wedding_id is null then raise exception 'lista_invalida'; end if;
+  select t.n - 1, t.v into i, it from jsonb_array_elements(g.data->'items') with ordinality t(v, n)
+   where t.v->>'id' = p_item limit 1;
+  if it is null or coalesce(it->>'s', 'livre') <> 'livre' then raise exception 'presente_indisponivel'; end if;
+  update public.gifts x set version = x.version + 1, updated_at = now(),
+    data = jsonb_set(x.data, array['items', i::text], it || jsonb_build_object('s', 'reservado', 'by', nm)),
+    claims = x.claims || jsonb_build_object(p_item, encode(sha256(convert_to(k, 'UTF8')), 'hex'))
+   where x.wedding_id = g.wedding_id;
+  return k;
+end $$;
+
+create function public.unpick_gift(p_token text, p_item text, p_key text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare g public.gifts; i integer; it jsonb;
+begin
+  select * into g from public.gifts x where x.token = p_token for update;
+  if g.wedding_id is null then raise exception 'lista_invalida'; end if;
+  select t.n - 1, t.v into i, it from jsonb_array_elements(g.data->'items') with ordinality t(v, n)
+   where t.v->>'id' = p_item limit 1;
+  if it is null or (g.claims->>p_item) is distinct from encode(sha256(convert_to(p_key, 'UTF8')), 'hex')
+     or p_key is null then
+    raise exception 'presente_indisponivel';
+  end if;
+  update public.gifts x set version = x.version + 1, updated_at = now(), claims = x.claims - p_item,
+    data = jsonb_set(x.data, array['items', i::text], it || jsonb_build_object('s', 'livre', 'by', ''))
+   where x.wedding_id = g.wedding_id;
+end $$;
+
+revoke execute on function public.get_gifts(uuid), public.save_gifts(uuid, integer, jsonb),
+  public.share_gifts(uuid, boolean) from public, anon;
+grant execute on function public.get_gifts(uuid), public.save_gifts(uuid, integer, jsonb),
+  public.share_gifts(uuid, boolean) to authenticated;
+revoke execute on function public.open_gift_list(text, jsonb), public.pick_gift(text, text, text),
+  public.unpick_gift(text, text, text) from public, authenticated;
+grant execute on function public.open_gift_list(text, jsonb), public.pick_gift(text, text, text),
+  public.unpick_gift(text, text, text) to anon;

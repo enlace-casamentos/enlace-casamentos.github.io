@@ -1,7 +1,7 @@
 // Página de apresentação. Os dados aqui são só um exemplo e não saem do navegador.
 {
   // Quem já entrou, ou chegou por um link de e-mail ou convite, não vê a apresentação piscar.
-  let dentro = /access_token|convite|error/.test(location.hash);
+  let dentro = /access_token|convite|error|lista=/.test(location.hash);
   try { dentro = dentro || !!localStorage.getItem('enlace-sessao') || !!localStorage.getItem('enlace-convite'); } catch {}
   if (dentro) document.documentElement.classList.add('dentro');
 
