@@ -440,5 +440,8 @@ const boot=async h=>{if(h.t){const u=await call('/auth/v1/user','GET',null,h.t);
  else ses=JSON.parse(ls(SK)||'null');
  if(!ses){scr=h.bad||ls(IK)?'entrar':'capa';draw();if(h.bad)throw err('Este link venceu ou já foi usado. Peça outro.');return}await enter()};
 addEventListener('hashchange',()=>{const h=fromHash();if(h.c)return run(null,async()=>{if(wed){await flush();closeW()}if(ses)await enter();else{scr='entrar';draw()}});if(h.t||h.bad)return run(null,async()=>{if(wed){await flush();closeW()}scr='carregando';draw();await boot(h)});go()});
+// Em telas estreitas, ao rolar a página, só a barra de seções fica presa no topo. A roda do mouse também a move.
+new ResizeObserver(()=>{const s=$('side');s.style.top=innerWidth<861?-(s.offsetHeight-$('nav').offsetHeight)+'px':''}).observe($('side'));
+$('nav').addEventListener('wheel',e=>{const n=$('nav');if(innerWidth<861&&n.scrollWidth>n.clientWidth&&!e.deltaX){n.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
 seed();if(!CFG.url||!CFG.key){scr='semcfg';draw()}else{const h=fromHash();draw();run(null,()=>boot(h))}
 }
