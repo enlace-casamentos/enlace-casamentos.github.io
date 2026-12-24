@@ -13,7 +13,7 @@ Gestão de casamentos com acesso separado para cerimonialista e casal.
 4. **GitHub:** envie os arquivos desta pasta para a raiz de um repositório. Em Settings > Pages, escolha *Deploy from a branch*, `main`, `/ (root)`.
 5. **Endereço:** no Supabase, em Authentication > URL Configuration, coloque o endereço do Pages (com a barra final) em *Site URL* e em *Redirect URLs*.
 6. **E-mails:** configure um SMTP próprio em Authentication. Sem isso, o Supabase só envia e-mails para membros da sua equipe, no máximo 2 por hora, e clientes não conseguem confirmar a conta nem recuperar a senha.
-7. **Senha:** em Authentication, defina o mínimo de 8 caracteres.
+7. **Senha:** em Authentication, defina o mínimo de 10 caracteres, com letras e números.
 
 ## Quem pode o quê
 
