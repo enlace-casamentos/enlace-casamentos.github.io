@@ -6,7 +6,7 @@ const fd=(n,o={day:'2-digit',month:'short'})=>new Date(n*864e5).toLocaleDateStri
 const iso=n=>new Date(n*864e5).toISOString().slice(0,10),un=s=>Math.round(Date.parse(s+'T00:00:00Z')/864e5);
 const R$=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
 const pl=(n,a,b)=>n+' '+(n==1?a:b),sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
-const VIEWS={inicio:'Visão geral',agenda:'Calendário',casal:'Tarefas do casal',fornecedores:'Fornecedores',tarefas:'Pendências',gastos:'Financeiro',convidados:'Convidados',whatsapp:'WhatsApp',mesas:'Mesas',dia:'Dia da festa'};
+const VIEWS={inicio:'Visão geral',agenda:'Calendário',casal:'Tarefas do casal',presentes:'Lista de presentes',fornecedores:'Fornecedores',tarefas:'Pendências',gastos:'Financeiro',convidados:'Convidados',whatsapp:'WhatsApp',mesas:'Mesas',dia:'Dia da festa'};
 const GROUPS=['Família da noiva','Família do noivo','Amigos','Trabalho'],CAP=8;
 const ST={novo:'Não enviado',enviado:'Sem resposta',sim:'Confirmado',nao:'Não vai'};
 const AUTO=[
@@ -307,7 +307,7 @@ let role='',addD=0,cM=0,cD=0,cF='todos';
 const planner=()=>wed?.planner||'Cerimonialista';
 const who=()=>ses?.user.name||ses?.user.email||'';
 const COUPLE=['inicio','agenda','casal','fornecedores','gastos','convidados','dia'];
-const see=k=>role!='casal'||COUPLE.includes(k);
+const see=k=>k=='presentes'?role=='casal':role!='casal'||COUPLE.includes(k);
 const COK=new Set(['undo','close','reset','setup','edit','delguest','deltask','open','back','leave','enter','cday','cmon','ics','unext']);
 const can=b=>{const a=b.dataset.a,t=/^(task|edtask)$/.test(a)&&S.tasks.find(t=>t.id==b.dataset.i);
  if(/^z/.test(a)||a=='close')return true;if(!role)return false;
@@ -350,7 +350,7 @@ F.dpb=f=>{const v=val('f1');act(()=>{if(v)S.dok[f.dataset.i]={pb:v,at:hm()};else
 document.addEventListener('change',e=>{if(e.target.id=='df'){df=e.target.value;draw()}});
 // Contas, permissões e gravação no servidor (Supabase). As regras de acesso ficam em banco.sql.
 const CFG=window.ENLACE||{},SK='enlace-sessao',IK='enlace-convite',WK='enlace-casamento';
-let ses=null,wl=[],ver=0,dirty=false,busy=false,fail=false,tmr,scr='carregando',mail='',refreshing=null;
+let pres=null,ses=null,wl=[],ver=0,dirty=false,busy=false,fail=false,tmr,scr='carregando',mail='',refreshing=null;
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch{}return null};
 const MSG={invalid_credentials:'E-mail ou senha incorretos.',email_not_confirmed:'Confirme seu e-mail antes de entrar. Procure a mensagem na caixa de entrada ou no spam.',user_already_exists:'Já existe uma conta com este e-mail. Entre ou recupere a senha.',email_exists:'Já existe uma conta com este e-mail. Entre ou recupere a senha.',weak_password:'Escolha uma senha mais forte, com pelo menos 10 caracteres, com letras e números.',same_password:'A nova senha precisa ser diferente da atual.',over_email_send_rate_limit:'Muitos e-mails enviados. Espere alguns minutos e tente de novo.',over_request_rate_limit:'Muitas tentativas. Espere alguns minutos e tente de novo.',email_address_not_authorized:'O envio de e-mails ainda não foi configurado para este endereço.',email_address_invalid:'Confira o e-mail digitado.',signup_disabled:'O cadastro está fechado no momento.',sem_acesso:'Você não tem mais acesso a este casamento.',convite_invalido:'Este convite venceu ou já foi usado. Peça um novo à cerimonialista.',limite:'Limite atingido. Fale com o suporte.',dados_invalidos:'Não foi possível salvar estes dados.'};
 const err=(m,k)=>Object.assign(Error(m),{k});
@@ -373,7 +373,7 @@ const clean=d=>{const n=(o,...k)=>k.forEach(x=>o[x]=+o[x]||0),A=x=>Array.isArray
  d.guests=A(d.guests);d.guests.forEach(g=>{n(g,'id','seats','going','table','last','rem');g.name=String(g.name||'Sem nome');g.phone=String(g.phone||'');if(!ST[g.status])g.status='novo';g.msgs=A(g.msgs);g.msgs.forEach(m=>n(m,'d'))});
  d.tasks=A(d.tasks);d.tasks.forEach(t=>{n(t,'id','d');t.o=t.o=='casal'?'casal':'gestao';t.t=String(t.t||'');t.ok=!!t.ok});d.log=A(d.log);d.log.forEach(l=>n(l,'d'));return d};
 const stat=()=>{const x=$('sv');if(x)x.textContent=fail?'Não salvo, tentando de novo':dirty||busy?'Salvando':'Tudo salvo'};
-const closeW=()=>{clearTimeout(tmr);wed=null;role='';ver=0;dirty=false;fail=false;prev=null;sel=0;$('toast').hidden=true;if($('dlg').open)$('dlg').close();seed()};
+const closeW=()=>{clearTimeout(tmr);wed=null;pres=null;role='';ver=0;dirty=false;fail=false;prev=null;sel=0;$('toast').hidden=true;if($('dlg').open)$('dlg').close();seed()};
 const toList=async m=>{closeW();ls(WK,null);await list(true);if(m)toast(m)};
 const push=async()=>{clearTimeout(tmr);if(busy||!dirty||!wed)return;const id=wed.id;busy=true;dirty=false;stat();let again=false;
  try{const r=await rpc('save_wedding',{p_id:id,p_version:ver,p_data:S});if(wed?.id!=id)return;fail=false;
@@ -433,6 +433,8 @@ zrm:b=>run(null,async()=>{await rpc('remove_member',{p_id:wed.id,p_user:b.datase
 zcopy(){const x=$('zl');x.select();navigator.clipboard?.writeText(x.value).then(()=>{$('dlg').querySelector('[data-a=zcopy]').textContent='Link copiado'},()=>{})}});
 addEventListener('beforeunload',e=>{if(dirty||busy)e.preventDefault()});
 const poll=()=>pull().catch(e=>{if(e.k=='sem_acesso')toList(e.message).catch(()=>{});else if(e.k=='sessao')toast(e.message)});
+// Sair em uma aba encerra as outras abas abertas no mesmo navegador.
+addEventListener('storage',e=>{if(ses&&(e.key==SK||e.key===null)&&!ls(SK)){$('dlg').close();drop();scr='capa';wl=[];mail='';history.replaceState(null,'',location.pathname);draw();scrollTo(0,0)}});
 setInterval(poll,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
 // Lê os links que chegam por e-mail (#access_token) e por convite (#convite).
 const fromHash=()=>{const h=new URLSearchParams(location.hash.slice(1)),c=h.get('convite'),t=h.get('access_token'),bad=h.get('error_code')||h.get('error');if(c||t||bad)history.replaceState(null,'',location.pathname);if(c&&/^[0-9a-f]{64}$/.test(c))ls(IK,c);return{c,t,bad,r:h.get('refresh_token'),x:+h.get('expires_in'),type:h.get('type')}};
@@ -440,6 +442,41 @@ const boot=async h=>{if(h.t){const u=await call('/auth/v1/user','GET',null,h.t);
  else ses=JSON.parse(ls(SK)||'null');
  if(!ses){scr=h.bad||ls(IK)?'entrar':'capa';draw();if(h.bad)throw err('Este link venceu ou já foi usado. Peça outro.');return}await enter()};
 addEventListener('hashchange',()=>{const h=fromHash();if(h.c)return run(null,async()=>{if(wed){await flush();closeW()}if(ses)await enter();else{scr='entrar';draw()}});if(h.t||h.bad)return run(null,async()=>{if(wed){await flush();closeW()}scr='carregando';draw();await boot(h)});go()});
+// Lista de presentes: só no acesso do casal, gravada à parte (get_gifts e save_gifts em banco.sql).
+const PST={livre:'Disponível',reservado:'Reservado',recebido:'Recebido'},ADR=[['nome','Nome de quem recebe','name'],['cep','CEP','postal-code'],['rua','Rua ou avenida','address-line1'],['num','Número','off'],['comp','Complemento','address-line2'],['bairro','Bairro','address-level3'],['cidade','Cidade','address-level2'],['uf','Estado','address-level1'],['obs','Orientação para a entrega','off']];
+let prBusy=false;
+const prUrl=u=>{u=String(u||'').trim();if(!u)return '';if(!/^[a-z][a-z\d+.-]*:/i.test(u))u='https://'+u;try{const x=new URL(u);return /^https?:$/.test(x.protocol)&&x.hostname.includes('.')?x.href:null}catch{return null}};
+const prV=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:v%1?2:0});
+const prClean=d=>{const t=(x,n)=>String(x??'').slice(0,n),a=d?.addr||{};return{items:(Array.isArray(d?.items)?d.items:[]).map(x=>({id:t(x.id,40),n:t(x.n,120)||'Presente',u:prUrl(x.u)||'',v:Math.max(0,+x.v||0),s:PST[x.s]?x.s:'livre',by:t(x.by,80)})),addr:Object.fromEntries(ADR.map(([k])=>[k,t(a[k],200)])),inc:!!d?.inc}};
+const prLoad=async()=>{if(role!='casal'||!wed||prBusy)return;const id=wed.id;prBusy=true;try{const r=await rpc('get_gifts',{p_id:id});if(wed?.id==id)pres={id,v:r.version,d:prClean(r.data)}}catch(e){if(wed?.id==id&&!pres)pres={id,err:e.message}}finally{prBusy=false}if(wed?.id==id&&view=='presentes'&&!$('dlg').open)draw()};
+// Grava e só então mostra. Se falhar, "volta" reabre o formulário com o que foi digitado.
+const prSave=async(fn,ok,volta)=>{if(role!='casal'||!pres?.d)return;const id=wed.id,d=structuredClone(pres.d);fn(d);
+ try{const r=await rpc('save_gifts',{p_id:id,p_version:pres.v,p_data:d});if(wed?.id!=id)return;if(r.ok){pres={id,v:r.version,d};draw();if(ok)toast(ok)}else{await prLoad();const m='A lista foi mudada em outro aparelho. Confira e salve de novo.';volta?volta(m):toast(m)}}
+ catch(e){if(wed?.id==id&&role=='casal'&&volta)volta(e.message);else toast(e.message)}};
+const prOpt=(l,id,v,x='')=>`<label class="f">${l}<input id="${id}" value="${esc(v)}" ${x}></label>`;
+const prMsg=m=>m?`<p class="zerr" role="alert">${esc(m)}</p>`:'';
+const prItem=(x={},m)=>open(x.id?'Editar presente':'Adicionar presente',prMsg(m)+prOpt('Nome do presente','p1',x.n||'','required maxlength="120" placeholder="Jogo de panelas"')+prOpt('Link da loja','p2',x.u||'','inputmode="url" maxlength="2000" placeholder="Cole aqui o endereço do produto"')+prOpt('Valor aproximado (R$), se quiser','p3',x.v||'','type="number" min="0" step="0.01"')+`<label class="f">Situação<select id="p4">${Object.entries(PST).map(([k,t])=>`<option value="${k}" ${k==(x.s||'livre')?'selected':''}>${t}</option>`).join('')}</select></label>`+prOpt('Quem vai dar, se já souber','p5',x.by||'','maxlength="80"')+(x.id?`<button type="button" class="x" data-a="zprdel" data-i="${esc(x.id)}" style="justify-self:start">Excluir presente</button>`:''),'zpr',x.id||'');
+const prAddr=(a,m)=>open('Endereço de entrega',prMsg(m)+`<p class="s">Só o casal vê este endereço. Ele só vai para outras pessoas se vocês o incluírem na mensagem.</p>`+ADR.map(([k,l,c])=>prOpt(l,'e_'+k,a[k]||'',`maxlength="200" autocomplete="${c}" ${k=='cep'?'inputmode="numeric"':''}`)).join(''),'zpra');
+const prLin=a=>[a.nome,[a.rua,a.num,a.comp].filter(Boolean).join(', '),[a.bairro,[a.cidade,a.uf].filter(Boolean).join(' - ')].filter(Boolean).join(', '),a.cep&&'CEP '+a.cep,a.obs].filter(Boolean);
+const prTxt=()=>{const d=pres.d,l=d.items.filter(x=>x.s=='livre'),a=prLin(d.addr);return `Lista de presentes de ${S.couple}\n\n${l.map(x=>`• ${x.n}${x.v?` (${prV(x.v)})`:''}${x.u?'\n'+x.u:''}`).join('\n\n')}${d.inc&&a.length?`\n\nEndereço para entrega:\n${a.join('\n')}`:''}`};
+V.presentes=()=>{if(!pres||pres.id!=wed?.id){setTimeout(prLoad);return '<div class="w"><h1>Lista de presentes</h1><p>Carregando</p></div>'}
+ if(pres.err)return `<div class="w"><h1>Lista de presentes</h1><p>${esc(pres.err)}</p><div class="row"><button data-a="zprre">Tentar de novo</button></div></div>`;
+ const {items,addr,inc}=pres.d,a=prLin(addr),n=k=>items.filter(x=>x.s==k).length,livre=n('livre');
+ return `<div class="w"><div class="top"><div><h1>Lista de presentes</h1><p class="s">Só o casal vê esta página. A cerimonialista não tem acesso à lista nem ao endereço.</p></div><button class="p" data-a="zpradd">Adicionar presente</button></div>
+<div class="two"><section><h2>Presentes</h2>${items.length?`<p class="s">${livre} ${livre==1?'disponível':'disponíveis'}, ${n('reservado')} ${n('reservado')==1?'reservado':'reservados'}, ${n('recebido')} ${n('recebido')==1?'recebido':'recebidos'}</p>`:''}<ul>${items.map(x=>`<li class="l pr"><span><b>${esc(x.n)}</b><small>${[x.v?prV(x.v):'',x.by?'De '+esc(x.by):''].filter(Boolean).join(', ')}</small>${x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">Ver em ${esc(new URL(x.u).hostname.replace(/^www\./,''))}</a>`:'<small>Sem link</small>'}</span><span class="tag ${x.s=='recebido'?'sim':x.s=='reservado'?'enviado':''}">${PST[x.s]}</span><button class="x" data-a="zpred" data-i="${esc(x.id)}" aria-label="Editar ${esc(x.n)}">Editar</button></li>`).join('')||'<li class="l">Comecem pelo primeiro presente. Vocês podem colar o link de qualquer loja.</li>'}</ul></section>
+<section class="prl"><div class="area own"><div class="top"><h2>Endereço de entrega</h2><button data-a="zprad">${a.length?'Alterar':'Incluir endereço'}</button></div>${a.length?`<p>${a.map(esc).join('<br>')}</p>`:'<p>Informem onde os presentes devem ser entregues.</p>'}</div>
+<div class="area"><h2>Enviar aos convidados</h2>${livre?`<label class="ck"><input type="checkbox" data-a="zprinc" ${inc?'checked':''} ${a.length?'':'disabled'}><span>Incluir o endereço na mensagem<small>${a.length?'Marque só se for enviar para pessoas de confiança.':'Informe o endereço primeiro.'}</small></span></label><p class="msg" id="prm">${esc(prTxt())}</p><div class="row"><button class="p" data-a="zprcp">Copiar mensagem</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(prTxt())}">Enviar no WhatsApp</a></div>`:'<p>Os presentes disponíveis aparecem aqui em uma mensagem pronta para enviar.</p>'}</div></section></div></div>`};
+Object.assign(F,{
+zpr(f){const id=f.dataset.i,u=prUrl(val('p2')),x={id,n:val('p1'),u:u||val('p2'),v:Math.max(0,+val('p3')||0),s:val('p4'),by:val('p5')},volta=m=>prItem(x,m);
+ if(u===null)return setTimeout(()=>volta('Confira o link. Ele deve ser o endereço de um site.'));
+ prSave(d=>{const i=d.items.findIndex(y=>y.id==id);if(i<0)d.items.push({...x,id:crypto.randomUUID()});else d.items[i]=x},id?'Presente atualizado.':'Presente adicionado.',volta)},
+zpra(){const a=Object.fromEntries(ADR.map(([k])=>[k,val('e_'+k)]));prSave(d=>{d.addr=a;if(!prLin(a).length)d.inc=false},'Endereço salvo.',m=>prAddr(a,m))}});
+Object.assign(A,{
+zpradd(){if(role=='casal')prItem()},zpred(b){const x=pres?.d.items.find(x=>x.id==b.dataset.i);if(x)prItem(x)},
+zprdel(b){$('dlg').close();prSave(d=>{d.items=d.items.filter(x=>x.id!=b.dataset.i)},'Presente excluído.')},
+zprad(){if(role=='casal'&&pres?.d)prAddr(pres.d.addr)},zprinc(b){prSave(d=>{d.inc=b.checked})},
+zprre(){pres=null;draw()},zprcp(){navigator.clipboard?.writeText(prTxt()).then(()=>toast('Mensagem copiada.'),()=>toast('Não foi possível copiar. Selecione o texto da mensagem.'))}});
+addEventListener('hashchange',()=>{if(location.hash=='#presentes'&&pres)prLoad()});
 // Em telas estreitas, ao rolar a página, só a barra de seções fica presa no topo. A roda do mouse também a move.
 new ResizeObserver(()=>{const s=$('side');s.style.top=innerWidth<861?-(s.offsetHeight-$('nav').offsetHeight)+'px':''}).observe($('side'));
 $('nav').addEventListener('wheel',e=>{const n=$('nav');if(innerWidth<861&&n.scrollWidth>n.clientWidth&&!e.deltaX){n.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});

@@ -197,3 +197,48 @@ grant execute on function public.create_wedding(text, jsonb), public.my_weddings
   public.get_wedding(uuid, integer), public.save_wedding(uuid, integer, jsonb),
   public.create_invite(uuid), public.accept_invite(text, text),
   public.list_members(uuid), public.remove_member(uuid, uuid) to authenticated;
+
+-- Lista de presentes: só quem é do casal lê e altera. Nem a cerimonialista tem acesso,
+-- porque a lista guarda o endereço de entrega.
+create table public.gifts (
+  wedding_id uuid primary key references public.weddings(id) on delete cascade,
+  data jsonb not null,
+  version integer not null default 1,
+  updated_at timestamptz not null default now()
+);
+alter table public.gifts enable row level security;
+revoke all on public.gifts from public, anon, authenticated;
+
+create function public.get_gifts(p_id uuid) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare g public.gifts;
+begin
+  if private.role_of(p_id) <> 'casal' then raise exception 'sem_acesso'; end if;
+  select * into g from public.gifts x where x.wedding_id = p_id;
+  return jsonb_build_object('version', coalesce(g.version, 0), 'data', g.data);
+end $$;
+
+create function public.save_gifts(p_id uuid, p_version integer, p_data jsonb) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare n integer;
+begin
+  if private.role_of(p_id) <> 'casal' then raise exception 'sem_acesso'; end if;
+  if p_data is null or jsonb_typeof(p_data) is distinct from 'object'
+     or jsonb_typeof(p_data->'items') is distinct from 'array'
+     or jsonb_typeof(p_data->'addr') is distinct from 'object'
+     or octet_length(p_data::text) > 500000 then
+    raise exception 'dados_invalidos';
+  end if;
+  if jsonb_array_length(p_data->'items') > 300 then raise exception 'limite'; end if;
+  if p_version = 0 then
+    insert into public.gifts (wedding_id, data) values (p_id, p_data) on conflict do nothing;
+  else
+    update public.gifts x set data = p_data, version = x.version + 1, updated_at = now()
+     where x.wedding_id = p_id and x.version = p_version;
+  end if;
+  get diagnostics n = row_count;
+  return jsonb_build_object('ok', n = 1, 'version', p_version + 1);
+end $$;
+
+revoke execute on function public.get_gifts(uuid), public.save_gifts(uuid, integer, jsonb) from public, anon;
+grant execute on function public.get_gifts(uuid), public.save_gifts(uuid, integer, jsonb) to authenticated;
