@@ -1,0 +1,94 @@
+/* Página de apresentação, mostrada só para quem não entrou. */
+#capa{display:none;color-scheme:light;background:#fff;color:#2a0d18;font-size:17px;line-height:1.55}
+.fora #capa{display:block}.fora main,.dentro #capa{display:none}
+#capa h1,#capa h2{font-family:Gloock,Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.08}
+#capa h1{font-size:clamp(36px,5vw,58px)}#capa h2{font-size:clamp(29px,3.6vw,42px)}#capa h3{font-size:18px;line-height:1.3}
+#capa .faixa{padding:clamp(52px,7vw,92px) max(5vw,20px)}
+#capa .dentro-faixa{max-width:1180px;margin:auto;display:grid;gap:clamp(30px,5vw,72px)}
+#capa .par{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center}
+#capa .par.inv{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+#capa .fala{display:grid;gap:18px;max-width:54ch}
+#capa .pts{display:grid;gap:14px;margin:6px 0 0}
+#capa .pts li{padding-left:30px;position:relative}
+#capa .pts li::before{content:"";position:absolute;left:2px;top:7px;width:15px;height:7px;border:solid #b3355f;border-width:0 0 3px 3px;transform:rotate(-45deg)}
+#capa small{color:#6a4553}
+#capa button{min-height:46px}
+#capa .bt{background:#7a1f3d;color:#fff;border-color:#7a1f3d;padding:11px 24px}
+#capa .bt:hover{background:#5f142d}
+#capa .bt.claro{background:#fff;color:#6b1834;border-color:#fff}#capa .bt.claro:hover{background:#ffe3ec}
+#capa .bt.vazado{background:none;color:#fff;border-color:#ffffff8c}#capa .bt.vazado:hover{background:#ffffff1f}
+#capa .acoes{display:flex;flex-wrap:wrap;gap:12px}
+
+/* Abertura */
+#capa .abre{background:linear-gradient(#5a1129,#8a2447);color:#fff;position:relative;overflow:hidden;padding:0 max(5vw,20px) clamp(52px,6vw,84px)}
+#capa .luzes{position:absolute;inset:80px 0 auto;width:100%;height:190px;overflow:visible;pointer-events:none}
+#capa .topo{position:relative;max-width:1180px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;padding:16px 0}
+#capa .topo>b{font:400 23px/1.2 Gloock,Georgia,serif;margin-right:auto}
+#capa .topo .ir{background:none;border:0;color:#fff;padding:8px 2px;font-weight:500}#capa .topo .ir:hover{text-decoration:underline;text-underline-offset:4px}
+#capa .abre .dentro-faixa{position:relative;padding-top:clamp(118px,10vw,140px)}
+#capa .abre .fala p{color:#ffe6ed;font-size:19px}
+#capa .abre .nota{color:#ffd3df;font-size:15px}
+
+/* Telas de exemplo */
+#capa .tela{background:#fff;color:#2a0d18;border-radius:16px;padding:22px;display:grid;gap:14px;box-shadow:0 24px 50px #2a071566}
+#capa .faixa .tela{box-shadow:0 14px 40px #5a112926;border:1px solid #efdbe2}
+#capa .tela header{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:baseline}
+#capa .tela header b{font-size:20px}
+#capa .troca{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#f8e4ea;border-radius:10px;padding:4px}
+#capa .troca button{border:0;background:none;padding:6px 8px}
+#capa .troca [aria-pressed=true]{background:#7a1f3d;color:#fff}
+#capa .lin li{display:flex;gap:10px 14px;align-items:center;justify-content:space-between;border-top:1px solid #efdbe2;padding:10px 0;font-size:16px;line-height:1.35}
+#capa .lin small{display:block}
+#capa .sel{flex:none;font-size:14px;font-weight:600;border-radius:6px;padding:4px 10px;background:#7a1f3d;color:#fff}
+#capa .sel.falta{background:#fff0e2;color:#9a3b00}#capa .sel.neutro{background:#f8e4ea;color:#6b1834}
+#capa .so{background:#fff0e2;border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.4}
+#capa .so b{display:block}
+#capa .exemplo{font-size:14px;color:#6a4553}
+
+/* Fornecedor */
+#capa .rosa{background:#fbdde6}
+#capa .hora{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;background:#7a1f3d;color:#fff;border-radius:12px;padding:14px 18px}
+#capa .hora b{font:400 40px/1 Gloock,Georgia,serif}
+#capa .mc{display:flex;gap:12px;align-items:center;min-height:46px;cursor:pointer;flex:1}
+#capa .mc input{width:22px;height:22px;min-height:0;accent-color:#7a1f3d;flex:none}
+#capa .mc:has(:checked) .t{color:#6a4553;text-decoration:line-through}
+
+/* Calendário */
+#capa .mes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+#capa .mes small{font-size:14px}
+#capa .mes button{min-height:46px;padding:4px 0;border-color:transparent;background:#fbf3f5;display:grid;align-content:center;justify-items:center;gap:3px;font-weight:500}
+#capa .mes button:disabled{cursor:default;color:#7d5f6a;background:none}
+#capa .mes i{width:7px;height:7px;border-radius:50%;background:#c24a00}
+#capa .mes .festa{background:#f7b9cc}#capa .mes [aria-pressed=true]{background:#7a1f3d;color:#fff}#capa .mes [aria-pressed=true] i{background:#ffc78f}
+#capa #cdet{min-height:78px;border-top:1px solid #efdbe2;padding-top:12px;font-size:16px}
+
+/* Dia da festa */
+#capa .noite{background:#3b0a1b;color:#fff}#capa .noite .fala p,#capa .noite .pts{color:#ffdbe5}
+#capa .noite .pts li::before{border-color:#ffb877}
+#capa .noite .tela{border:0}
+#capa .prog{height:12px;border-radius:6px;background:#f8e4ea;overflow:hidden}#capa .prog i{display:block;height:100%;background:#7a1f3d;transition:width .25s}
+#capa .mc time{font-weight:650;width:58px;flex:none;font-variant-numeric:tabular-nums}
+
+/* Dinheiro, convidados e mesas */
+#capa .tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,4vw,56px)}
+#capa .tres>div{display:grid;gap:14px;align-content:start}
+#capa .fig{height:176px;display:grid;align-content:center;gap:12px}
+#capa .fig svg{height:176px;width:100%}
+#capa .barra span{display:flex;justify-content:space-between;font-size:15px;gap:10px}
+#capa .barra i{display:block;height:14px;border-radius:4px;background:#7a1f3d;margin-top:4px}
+#capa .div{display:flex;gap:3px;height:58px}#capa .div i{border-radius:6px;background:#7a1f3d}#capa .div i:nth-child(2){background:#f0a35e}#capa .div i:nth-child(3){background:#e9ccd6}
+#capa .leg{display:flex;justify-content:space-between;gap:8px;font-size:15px;line-height:1.3}#capa .leg b{display:block;font-size:24px}
+
+/* Começar, dúvidas e fim */
+#capa .passos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px);padding:0;margin:0;list-style:none}
+#capa .passos li{border-top:3px solid #7a1f3d;padding-top:18px;display:grid;gap:6px;align-content:start}
+#capa details{border-top:1px solid #e3c5cf;padding:8px 0}#capa details:last-child{border-bottom:1px solid #e3c5cf}
+#capa summary{font-size:18px;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:16px;list-style:none}#capa summary::-webkit-details-marker{display:none}
+#capa summary::after{content:"+";font-size:26px;font-weight:400;color:#7a1f3d}#capa details[open] summary::after{content:"\2212"}
+#capa details p{padding:0 40px 14px 0;max-width:66ch}
+#capa .fim{background:#7a1f3d;color:#fff;text-align:center}#capa .fim .dentro-faixa{gap:22px;justify-items:center}#capa .fim p{color:#ffe6ed;max-width:52ch}
+#capa .pe{background:#3b0a1b;color:#ffdbe5;padding:24px max(5vw,20px);font-size:15px}#capa .pe div{max-width:1180px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+#capa :focus-visible{outline-color:#f0893a}
+@media(max-width:860px){#capa .par,#capa .par.inv{grid-template-columns:minmax(0,1fr)}#capa .par.inv .fala{order:-1}#capa .tres,#capa .passos{grid-template-columns:minmax(0,1fr)}#capa .topo .ir{display:none}#capa .abre .dentro-faixa{padding-top:128px}}
+@media(max-width:860px){#capa .luzes{width:1200px;left:-40px;right:auto}}@media(max-width:420px){#capa .tela{padding:18px 14px}#capa .topo>b{flex:1 0 100%}#capa .luzes{top:122px}#capa .abre .dentro-faixa{padding-top:128px}#capa .topo button{flex:1}}
+@media(prefers-reduced-motion:reduce){#capa .prog i{transition:none}}

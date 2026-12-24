@@ -10,19 +10,101 @@
 <meta property="og:url" content="https://enlace-casamentos.github.io/">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
-</head><body>
+<link rel="stylesheet" href="capa.css">
+<script src="capa.js"></script>
+</head><body class="ext fora">
 <div id="side"><b>Enlace Matrimonial</b><button class="p" data-a="add">Adicionar</button><nav id="nav" aria-label="Seções"></nav><button class="st" data-a="setup">Dados da festa</button><div id="me"></div></div>
-<section id="sobre" aria-label="Sobre o Enlace Matrimonial">
-<header><b class="big">Enlace Matrimonial</b><h1>Gestão de casamentos para cerimonialistas e casais</h1><p>Tudo o que falta confirmar, pagar e conferir, em um só lugar.</p></header>
-<ul>
-<li><h2>Fornecedores e pagamentos</h2><p>Veja o que falta confirmar com cada um, o horário de montagem e os próximos vencimentos.</p></li>
-<li><h2>Casal e cerimonialista, cada um com seu acesso</h2><p>As tarefas do casal ficam separadas da gestão. Suas anotações internas não aparecem para o casal.</p></li>
-<li><h2>Calendário de prazos</h2><p>Clique no dia para ver as tarefas e leve os prazos para o Google Agenda.</p></li>
-<li><h2>Convidados e mesas</h2><p>Acompanhe as confirmações e organize os lugares.</p></li>
-<li><h2>Dia da festa</h2><p>Uma checklist para conferir, na hora, se está tudo certo.</p></li>
-</ul>
+<section id="capa" aria-label="Apresentação do Enlace Matrimonial">
+<div class="abre">
+<svg class="luzes" viewBox="0 0 1200 190" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+<defs><radialGradient id="lz"><stop stop-color="#ffd59a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd59a" stop-opacity="0"/></radialGradient>
+<g id="lp"><circle r="26" fill="url(#lz)"/><path d="M-4-13h8v6h-8z" fill="#2a0713"/><circle r="8" fill="#ffe3b5"/><circle cx="-2.500" cy="-2.500" r="3" fill="#fff"/></g></defs>
+<path d="M-20 10Q200 120 420 24T840 24T1220 10" fill="none" stroke="#2a0713" stroke-width="3"/>
+<use href="#lp" x="70" y="62"/><use href="#lp" x="160" y="84"/><use href="#lp" x="250" y="82"/><use href="#lp" x="340" y="64"/><use href="#lp" x="430" y="34"/><use href="#lp" x="530" y="0"/><use href="#lp" x="740" y="2"/><use href="#lp" x="850" y="34"/><use href="#lp" x="940" y="60"/><use href="#lp" x="1040" y="70"/><use href="#lp" x="1130" y="54"/>
+</svg>
+<div class="topo"><b>Enlace Matrimonial</b><button type="button" class="ir" data-ir="cforn">Fornecedores</button><button type="button" class="ir" data-ir="ccal">Calendário</button><button type="button" class="ir" data-ir="cfesta">Dia da festa</button><button type="button" class="ir" data-ir="cduv">Dúvidas</button><button type="button" class="bt vazado" data-a="zgo" data-i="entrar">Entrar</button><button type="button" class="bt claro" data-a="zgo" data-i="criar">Criar conta</button></div>
+<div class="dentro-faixa par">
+<div class="fala"><h1>O casamento inteiro sob controle, do contrato à última dança</h1>
+<p>Fornecedores, pagamentos, prazos, convidados e o dia da festa em um só lugar. Você vê o que falta confirmar antes que vire problema.</p>
+<div class="acoes"><button type="button" class="bt claro" data-a="zgo" data-i="criar">Criar minha conta</button><button type="button" class="bt vazado" data-ir="cforn">Ver como funciona</button></div>
+<p class="nota">Feito para cerimonialistas, com um acesso próprio para o casal.</p></div>
+<div class="tela">
+<header><b>Marina e Rafael</b><small>22 de maio de 2027</small></header>
+<div class="troca" role="group" aria-label="Escolha a visão"><button type="button" data-ver="gestao" aria-pressed="true">Cerimonialista</button><button type="button" data-ver="casal" aria-pressed="false">Casal</button></div>
+<div data-visao="gestao"><ul class="lin">
+<li><span><b>Ateliê Florada</b><small>Horário de montagem a confirmar</small></span><span class="sel falta">Faltam 2</span></li>
+<li><span><b>Lume Fotografia</b><small>Nada pendente</small></span><span class="sel">Confirmado</span></li>
+<li><span><b>Banda Maré</b><small>Parcela de R$ 2.900 em 10 de maio</small></span><span class="sel falta">Falta 1</span></li>
+<li><span><b>Buffet Alecrim</b><small>Proposta em análise</small></span><span class="sel neutro">Negociando</span></li>
+</ul><p class="so"><b>Só você vê</b>Banda: negociar a hora extra antes de assinar.</p></div>
+<div data-visao="casal" hidden><ul class="lin">
+<li><span><b>Comprar as alianças</b><small>até 8 de março</small></span><span class="sel">Feito</span></li>
+<li><span><b>Provar o vestido e o terno</b><small>até 7 de abril</small></span><span class="sel falta">A fazer</span></li>
+<li><span><b>Escolher as músicas da cerimônia</b><small>até 12 de abril</small></span><span class="sel falta">A fazer</span></li>
+<li><span><b>Fechar o mapa de mesas</b><small>até 12 de maio</small></span><span class="sel falta">A fazer</span></li>
+</ul><p class="so"><b>O casal vê o que é dele</b>As tarefas do casal vêm primeiro, sem as suas anotações.</p></div>
+<p class="exemplo">Casamento fictício, só para mostrar. Troque a visão nos botões acima.</p>
+</div></div></div>
+
+<div class="faixa" id="cforn"><div class="dentro-faixa par inv">
+<div class="tela"><header><b>Ateliê Florada</b><small>Decoração</small></header>
+<div class="hora"><b>9h00</b><span>Início da montagem<br>Fazenda Boa Vista</span></div>
+<ul class="lin">
+<li><label class="mc"><input type="checkbox" checked><span class="t">Contrato assinado recebido</span></label></li>
+<li><label class="mc"><input type="checkbox" checked><span class="t">Paleta de cores aprovada</span></label></li>
+<li><label class="mc"><input type="checkbox"><span class="t">Confirmar horário de montagem</span></label><span class="sel falta">15 de maio</span></li>
+<li><label class="mc"><input type="checkbox"><span class="t">Combinar a retirada das peças</span></label><span class="sel falta">20 de maio</span></li>
+</ul></div>
+<div class="fala"><h2>Saiba exatamente o que falta com cada fornecedor</h2>
+<p>Contrato, documento, parcela, horário de chegada. Cada fornecedor tem a própria lista, e tudo o que está em aberto aparece junto, na ordem do prazo.</p>
+<ul class="pts"><li>Horário de montagem anotado e confirmado</li><li>Contratos e documentos que ainda não chegaram</li><li>Próximo vencimento e valor de cada parcela</li></ul></div>
+</div></div>
+
+<div class="faixa rosa" id="ccal"><div class="dentro-faixa par">
+<div class="fala"><h2>Os prazos do mês em um olhar</h2>
+<p>Clique em um dia e veja o que precisa ser feito, por você ou pelo casal. Pagamentos e tarefas ficam no mesmo calendário.</p>
+<ul class="pts"><li>Tarefas do casal e da gestão identificadas</li><li>Prazos que você leva para o Google Agenda</li></ul></div>
+<div class="tela"><header><b>Maio de 2027</b><small>Clique em um dia marcado</small></header><div class="mes"></div><div id="cdet" aria-live="polite"></div></div>
+</div></div>
+
+<div class="faixa noite" id="cfesta"><div class="dentro-faixa par inv">
+<div class="tela"><header><b>Sábado, 22 de maio</b><span id="cnum"></span></header><div class="prog"><i></i></div>
+<ul class="lin" id="cdia">
+<li><label class="mc"><input type="checkbox" checked><time>9h00</time><span class="t">Decoração chegou para a montagem</span></label></li>
+<li><label class="mc"><input type="checkbox" checked><time>11h00</time><span class="t">Buffet recebeu a lista final</span></label></li>
+<li><label class="mc"><input type="checkbox" checked><time>13h00</time><span class="t">Fotógrafo com os noivos</span></label></li>
+<li><label class="mc"><input type="checkbox"><time>14h30</time><span class="t">Som e microfones testados</span></label></li>
+<li><label class="mc"><input type="checkbox"><time>16h00</time><span class="t">Alianças com o padrinho</span></label></li>
+<li><label class="mc"><input type="checkbox"><time>16h30</time><span class="t">Entrada da cerimônia</span></label></li>
+</ul></div>
+<div class="fala"><h2>No dia da festa, é só ir conferindo</h2>
+<p>O roteiro vira uma checklist no seu celular. Marque o que já está certo e enxergue na hora o que ainda precisa de você.</p>
+<ul class="pts"><li>Conferência da véspera e do roteiro, por horário</li><li>Aviso do que ficou em aberto</li></ul><p>Experimente marcar os itens da lista.</p></div>
+</div></div>
+
+<div class="faixa"><div class="dentro-faixa"><h2>E o resto da festa também está aqui</h2>
+<div class="tres">
+<div><div class="fig"><div class="barra"><span>Orçamento <b>R$ 72.000</b></span><i style="width:100%;background:#e9ccd6"></i></div><div class="barra"><span>Contratado <b>R$ 49.500</b></span><i style="width:69%;background:#c4577b"></i></div><div class="barra"><span>Pago <b>R$ 24.300</b></span><i style="width:34%"></i></div></div><h3>Dinheiro sem surpresa</h3><p>Compare o orçamento com o que já foi contratado e pago.</p></div>
+<div><div class="fig"><div class="div"><i style="flex:31"></i><i style="flex:9"></i><i style="flex:8"></i></div><div class="leg"><span><b>31</b>vão</span><span><b>9</b>sem resposta</span><span><b>8</b>não vão</span></div></div><h3>Convidados na ponta do lápis</h3><p>Saiba quem vem, quem ainda não respondeu e quais são as restrições alimentares.</p></div>
+<div><div class="fig"><svg viewBox="0 0 220 176" role="img" aria-label="Mesa redonda com oito lugares, seis ocupados"><g fill="#7a1f3d"><circle cx="110" cy="18" r="13"/><circle cx="160" cy="38" r="13"/><circle cx="180" cy="88" r="13"/><circle cx="160" cy="138" r="13"/><circle cx="110" cy="158" r="13"/><circle cx="60" cy="138" r="13"/></g><g fill="#fff" stroke="#b98497" stroke-width="2" stroke-dasharray="4 4"><circle cx="40" cy="88" r="12"/><circle cx="60" cy="38" r="12"/></g><circle cx="110" cy="91" r="49" fill="#e3b3c2"/><circle cx="110" cy="88" r="49" fill="#fbdde6"/><path d="M110 88q-18-14 0-26q18 12 0 26M110 88q-24 2-24-16q22-2 24 16M110 88q24 2 24-16q-22-2-24 16" fill="#c4577b"/><circle cx="110" cy="82" r="6" fill="#ffd59a"/><text x="110" y="116" text-anchor="middle" font-size="15" font-weight="600" fill="#6b1834">Mesa 3</text></svg></div><h3>Mesas organizadas</h3><p>Distribua os convidados e veja os lugares que ainda estão livres.</p></div>
+</div></div></div>
+
+<div class="faixa rosa"><div class="dentro-faixa"><h2>Comece pelo próximo casamento da sua agenda</h2>
+<ol class="passos"><li><h3>Crie sua conta</h3><p>Use seu e-mail e uma senha. Não precisa instalar nada.</p></li><li><h3>Cadastre a festa</h3><p>Informe o casal, a data e o local. A lista de tarefas já vem com os prazos calculados.</p></li><li><h3>Convide o casal</h3><p>Envie um link. Eles entram com o próprio acesso e cuidam da parte deles.</p></li></ol>
+<div class="acoes"><button type="button" class="bt" data-a="zgo" data-i="criar">Criar minha conta</button></div></div></div>
+
+<div class="faixa" id="cduv"><div class="dentro-faixa par"><h2>Dúvidas comuns</h2><div>
+<details open><summary>O casal vê as minhas anotações?</summary><p>Não. As anotações internas ficam só no acesso da cerimonialista.</p></details>
+<details><summary>O casal pode mudar valores ou fornecedores?</summary><p>Não. O casal cuida dos convidados, dos dados da festa e das próprias tarefas. A gestão continua com você.</p></details>
+<details><summary>Quem consegue abrir os dados do casamento?</summary><p>A cerimonialista que criou e quem ela convidar. Outros usuários não conseguem abrir. Você também pode remover um acesso.</p></details>
+<details><summary>Funciona no celular?</summary><p>Sim. Abre direto no navegador do celular, do tablet ou do computador.</p></details>
+<details><summary>Sou do casal. Como entro?</summary><p>Peça o link de convite à sua cerimonialista e crie sua senha por ele.</p></details>
+</div></div></div>
+
+<div class="faixa fim"><div class="dentro-faixa"><h2>Chegue ao grande dia sabendo que está tudo certo</h2><p>Organize o primeiro casamento e veja o que ainda falta confirmar.</p><div class="acoes"><button type="button" class="bt claro" data-a="zgo" data-i="criar">Criar minha conta</button><button type="button" class="bt vazado" data-a="zgo" data-i="entrar">Já tenho conta</button></div></div></div>
+<div class="pe"><div><b>Enlace Matrimonial</b><span>Gestão de casamentos para cerimonialistas e casais</span></div></div>
 </section>
 <main id="app"></main>
 <dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>

@@ -397,9 +397,10 @@ const pw=(l,x)=>`<div class="pw">${fld(l,'zp','','type="password" '+x)}<button t
 const mostra=on=>{const i=$('zp'),b=document.querySelector('[data-a=zver]');if(!i||!b)return;i.type=on?'text':'password';b.textContent=on?'Ocultar senha':'Mostrar senha'};
 document.addEventListener('submit',()=>mostra(false),true);
 const SCR={
+capa:()=>'',
 carregando:()=>box('Carregando','',''),
 semcfg:()=>box('Falta ligar o banco de dados','Preencha o arquivo config.js com o endereço e a chave pública do projeto no Supabase.',''),
-entrar:()=>box('Entrar',ls(IK)?'Você recebeu um convite. Entre ou crie sua conta para aceitar.':'Gestão do casamento em um só lugar.',`<form data-f="zin">${em()}${pw('Senha','autocomplete="current-password"')}<button class="p">Entrar</button></form><div class="row">${lk('criar','Criar conta')}${lk('esqueci','Esqueci a senha')}</div>`),
+entrar:()=>box('Entrar',ls(IK)?'Você recebeu um convite. Entre ou crie sua conta para aceitar.':'Gestão do casamento em um só lugar.',`<form data-f="zin">${em()}${pw('Senha','autocomplete="current-password"')}<button class="p">Entrar</button></form><div class="row">${lk('criar','Criar conta')}${lk('esqueci','Esqueci a senha')}</div>${ls(IK)?'':`<div class="row">${lk('capa','Conhecer o Enlace Matrimonial')}</div>`}`),
 criar:()=>box('Criar conta',ls(IK)?'Depois de criar a conta, você aceita o convite do casamento.':'Para cerimonialistas. Se você é do casal, peça o link de convite à sua cerimonialista.',`<form data-f="zup">${fld('Seu nome','zn','','autocomplete="name" maxlength="80"')}${em()}${pw('Senha','autocomplete="new-password" minlength="10"')}<p class="s">Use pelo menos 10 caracteres, com letras e números.</p><button class="p">Criar conta</button></form><div class="row">${lk('entrar','Já tenho conta')}</div>`),
 esqueci:()=>box('Recuperar senha','Enviaremos um link para você criar outra senha.',`<form data-f="zre">${em()}<button class="p">Enviar link</button></form><div class="row">${lk('entrar','Voltar')}</div>`),
 confira:()=>box('Confira seu e-mail',`Se o endereço ${esc(mail)} estiver certo, você receberá um link em instantes. Olhe também o spam.`,`<div class="row">${lk('entrar','Voltar para entrar')}</div>`),
@@ -407,7 +408,7 @@ senha:()=>box('Criar nova senha','',`<form data-f="zpw">${pw('Nova senha','autoc
 convite:()=>box('Aceitar convite',`Você está na conta ${esc(ses?.user.email)} e vai entrar como casal.`,`<form data-f="zac">${fld('Seu nome','zn',ses?.user.name,'maxlength="80"')}<button class="p">Aceitar convite</button></form><div class="row"><button class="x" data-a="znoinv">Agora não</button><button class="x" data-a="zout">Usar outra conta</button></div>`),
 lista:()=>box('Seus casamentos','',`<ul>${wl.map(w=>`<li class="l"><span><b>${esc(w.couple)}</b><small>${fd(+w.date||0,{day:'numeric',month:'long',year:'numeric'})}, ${w.role=='casal'?'você é do casal':'você é cerimonialista'}</small></span><button data-a="zopen" data-i="${esc(w.id)}">Abrir</button></li>`).join('')||'<li class="l">Nenhum casamento ainda.</li>'}</ul><div class="row"><button class="p" data-a="zgo" data-i="novo">Novo casamento</button><button class="x" data-a="zout">Sair</button></div>`),
 novo:()=>box('Novo casamento','Você será a cerimonialista e poderá convidar o casal em seguida.',`<form data-f="znw">${fld('Nomes do casal','z1','','placeholder="Ana e João" maxlength="120"')}${fld('Data','z2','',`type="date" min="${iso(real())}"`)}${fld('Horário da cerimônia','z3','16h30')}${fld('Local','z4')}${fld('Orçamento (R$)','z5','','type="number" min="0"')}<button class="p">Criar casamento</button></form><div class="row">${wl.length?lk('lista','Voltar'):''}<button class="x" data-a="zout">Sair</button></div>`)};
-V.login=()=>{document.body.classList.toggle('fora',scr=='entrar'&&!ls(IK));return SCR[scr]()};
+V.login=()=>{document.body.classList.toggle('fora',scr=='capa');document.documentElement.classList.remove('dentro');return SCR[scr]()};
 const blank=(couple,date,time,place,budget)=>{seed();const W=S.date,t=real();S.tasks.forEach(x=>{x.d=Math.max(t+7,date-(W-x.d));x.ok=false});for(const k in S.auto)S.auto[k].on=0;
  Object.assign(S,{couple,date,time,place,budget,guests:[],costs:[],log:[],next:1,chat:0,rd:{},dok:{}});const d=S;seed();return d};
 Object.assign(F,{
@@ -421,7 +422,7 @@ const flush=async()=>{for(let i=0;i<40&&(dirty||busy);i++){if(!busy)await push()
 const acc=async link=>{const l=await rpc('list_members',{p_id:wed.id});$('dlg').innerHTML=`<div style="display:grid;gap:16px"><h2>Quem tem acesso</h2><ul>${l.map(m=>`<li class="l"><span><b>${esc(m.name)}</b><small>${m.role=='casal'?'Casal':'Cerimonialista'}</small></span>${m.role=='casal'?`<button class="x" data-a="zrm" data-i="${esc(m.id)}">Remover acesso</button>`:''}</li>`).join('')}</ul>${link?`<label class="f">Link do convite<input id="zl" readonly value="${esc(link)}"></label><p class="s">Vale 7 dias e serve para uma pessoa. Quem abrir o link entra no casamento, então envie só ao casal.</p><div class="row"><button class="p" data-a="zcopy">Copiar link</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Acompanhe a organização do casamento por aqui: ${link}`)}">Enviar no WhatsApp</a></div>`:'<p class="s">Cada pessoa do casal usa a própria conta. Crie um convite para cada uma.</p><button class="p" data-a="zinv">Criar convite para o casal</button>'}<button data-a="close">Fechar</button></div>`;if(!$('dlg').open)$('dlg').showModal()};
 Object.assign(A,{
 zver(){mostra($('zp').type=='password')},
-zgo(b){if($('zm'))mail=val('zm');scr=b.dataset.i;draw()},
+zgo(b){if($('zm'))mail=val('zm');scr=b.dataset.i;draw();scrollTo(0,0)},
 zopen:b=>run(null,()=>openW(b.dataset.i)),
 zout:()=>run(null,async()=>{if(wed)await flush();const t=ses?.access_token;if(t)await call('/auth/v1/logout?scope=local','POST',null,t).catch(()=>{});ls(WK,null);drop();wl=[];mail='';history.replaceState(null,'',location.pathname);draw();scrollTo(0,0)}),
 znoinv:()=>run(null,async()=>{ls(IK,null);await list()}),
@@ -437,7 +438,7 @@ setInterval(poll,15000);document.addEventListener('visibilitychange',()=>{if(!do
 const fromHash=()=>{const h=new URLSearchParams(location.hash.slice(1)),c=h.get('convite'),t=h.get('access_token'),bad=h.get('error_code')||h.get('error');if(c||t||bad)history.replaceState(null,'',location.pathname);if(c&&/^[0-9a-f]{64}$/.test(c))ls(IK,c);return{c,t,bad,r:h.get('refresh_token'),x:+h.get('expires_in'),type:h.get('type')}};
 const boot=async h=>{if(h.t){const u=await call('/auth/v1/user','GET',null,h.t);setSes({access_token:h.t,refresh_token:h.r,expires_in:h.x,user:u});if(h.type=='recovery'){scr='senha';return draw()}}
  else ses=JSON.parse(ls(SK)||'null');
- if(!ses){scr='entrar';draw();if(h.bad)throw err('Este link venceu ou já foi usado. Peça outro.');return}await enter()};
+ if(!ses){scr=h.bad||ls(IK)?'entrar':'capa';draw();if(h.bad)throw err('Este link venceu ou já foi usado. Peça outro.');return}await enter()};
 addEventListener('hashchange',()=>{const h=fromHash();if(h.c)return run(null,async()=>{if(wed){await flush();closeW()}if(ses)await enter();else{scr='entrar';draw()}});if(h.t||h.bad)return run(null,async()=>{if(wed){await flush();closeW()}scr='carregando';draw();await boot(h)});go()});
 seed();if(!CFG.url||!CFG.key){scr='semcfg';draw()}else{const h=fromHash();draw();run(null,()=>boot(h))}
 }
